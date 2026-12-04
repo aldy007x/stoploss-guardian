@@ -1,0 +1,11 @@
+# Foundry
+/out/
+/cache/
+/broadcast/
+
+# Secrets — NEVER commit the throwaway deployer key
+.keys/
+
+# Local run noise
+deployments/*.log
+__pycache__/

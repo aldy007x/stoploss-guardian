@@ -35,34 +35,24 @@ NOT submittable testnet evidence):
   reserve-funded deployment, which the live runbook replicates with real `depositTo`
   reserves on both sides).
 
-## Live testnet status: NOT yet deployed — one human step blocks it
+## Live testnet status: DEPLOYED AND LOOP COMPLETED — 2026-12-04 ~20:41 UTC
 
-Everything live is scripted and ready (`scripts/deploy-and-run.sh`, ~15 minutes
-including the callback wait). The single blocker is **funding the throwaway deployer
-with Sepolia ETH**:
+The funding step was completed by Aldiyawan (wallet funded to 0.1896 Sepolia ETH)
+and the live run executed end-to-end. Full record with every address, hash, and
+explorer link: `deployments/live-run.md` (+ raw log `deployments/live-run.log`).
 
-- lREACT exists only by sending Sepolia/Base Sepolia ETH to the Reactive faucet
-  contract (1 ETH → 100 lREACT), so Sepolia ETH is needed first either way.
-- The only permissionless Sepolia faucet (pk910, https://sepolia-faucet.pk910.de)
-  requires an **interactive captcha before a mining session can start** — verified
-  from its public config API on 2026-12-04 (captcha module, `requiredForStart: true`).
-  That is a human step; it was not automated or bypassed.
-- Every other Sepolia faucet requires a personal account (Google, Alchemy, Coinbase,
-  GitHub OAuth) that only Aldiyawan can sign into.
-
-### The exact human step (any ONE of these)
-Send **≥ 0.1 Sepolia ETH** (0.12+ is comfortable) to the throwaway project wallet:
-
-**`0x925e3c3CB03053FB3075e2a4111E2a12BACA7030`**
-
-Easiest route: open https://sepolia-faucet.pk910.de in the phone browser, paste that
-address, complete the captcha, let it mine to at least 0.1 ETH, and claim. Alternatives:
-Google Cloud Web3 faucet (Sepolia) or the Alchemy Sepolia faucet, signed in with his own
-account, same destination address.
-
-The moment the balance lands, `scripts/deploy-and-run.sh` produces the real contract
-addresses and the real full-loop tx hashes (written to `deployments/live-run.md`) —
-those, and only those, go into the DoraHacks submission.
+- PriceOracle (Sepolia): `0x9b2a234f031a6e0aceba1178f3c9fe931d6e97ff`
+- StopLossReactive (Lasna): `0x11741f3dd6c500285a27897cdceb7e4eb8caf2fe`
+- GuardedVault (Sepolia): `0xb750cf4989e555cfca868020d9e518fb39c07eed`
+- Full loop: crash tx `0x3eea516a…e7c8` (Sepolia) → reactive tx `0xa3687f85…6e0f`
+  (Lasna, `StopLossTriggered`) → callback tx `0xf7855235…ab3b` (Sepolia,
+  `StopLossExecuted`, position closed, 0.01 ETH returned; vault balance 0 after).
+- Negative case live: benign $2,500 update (tx `0x232509fd…1cc8`) was delivered to
+  the RSC (reactions=1) and correctly did NOT fire; position stayed open.
+- Run note: the first pass died mid-run when the publicnode Sepolia RPC began
+  returning Cloudflare 403s (the vault create was diagnosed as never broadcast —
+  deployer nonce stuck at 3); the continuation finished via an alternate RPC
+  (`scripts/continue-run.sh`). No transaction was ever re-broadcast blindly.
 
 ## Real-network facts already verified from the sandbox (2026-12-04)
 - Lasna RPC `https://lasna-rpc.rnk.dev/` answers; block height ~9,940,070; the system

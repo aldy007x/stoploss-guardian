@@ -60,6 +60,30 @@ reserves via `depositTo()` (any outstanding debt would halt execution).
 production the same callback would execute a DEX swap (ETH → stablecoin) at that exact
 point; the trigger, the dual authentication, and the atomicity are identical.
 
+## Live deployment (testnets, 2026-12-04)
+
+Deployed and run end-to-end on the real networks — the full loop fired live.
+Complete record: [`deployments/live-run.md`](deployments/live-run.md).
+
+| Contract | Chain | Address |
+|---|---|---|
+| PriceOracle | Ethereum Sepolia | [`0x9b2a234f031a6e0aceba1178f3c9fe931d6e97ff`](https://sepolia.etherscan.io/address/0x9b2a234f031a6e0aceba1178f3c9fe931d6e97ff) |
+| StopLossReactive | Reactive Lasna | [`0x11741f3dd6c500285a27897cdceb7e4eb8caf2fe`](https://lasna.reactscan.net/address/0x11741f3dd6c500285a27897cdceb7e4eb8caf2fe) |
+| GuardedVault | Ethereum Sepolia | [`0xb750cf4989e555cfca868020d9e518fb39c07eed`](https://sepolia.etherscan.io/address/0xb750cf4989e555cfca868020d9e518fb39c07eed) |
+
+The full loop, as mined:
+
+| Step | Tx |
+|---|---|
+| Origin event — price crash $2,500 → $1,500 (Sepolia) | [`0x3eea516a…e7c8`](https://sepolia.etherscan.io/tx/0x3eea516a0fa8dd361f74265118a7202f7f6c0e5ade9d05f76548a2fe38b2e7c8) |
+| Reactive transaction — `StopLossTriggered` (Lasna) | [`0xa3687f85…6e0f`](https://lasna.reactscan.net/tx/0xa3687f85a05a1481f1eb44ba5ec2be9c623eb67a5afecf0803a1711806bc6e0f) |
+| Callback — `StopLossExecuted`, position closed, ETH returned (Sepolia) | [`0xf7855235…ab3b`](https://sepolia.etherscan.io/tx/0xf7855235197e5feea3d691556c0752890e856436d9e2308dde06f5e92093ab3b) |
+
+Negative case, also live: a benign $2,500 update
+([tx](https://sepolia.etherscan.io/tx/0x232509fd79b2581e8f2ca9fa7467b7aba37d28792cb3bdd6b12fed85449b1cc8))
+was delivered to the reactive contract (reactions = 1) and correctly did **not**
+fire — the position stayed open.
+
 ## Run the local end-to-end simulation
 
 The full loop is proven locally by `scripts/simulate.py`: two anvil chains (Sepolia and
@@ -92,4 +116,10 @@ scripts/deploy-and-run.sh     # addresses + full-loop tx hashes land in deployme
   (never deployed to a real network)
 - `scripts/simulate.py` — local end-to-end proof
 - `scripts/deploy-and-run.sh` — live testnet deployment and demonstration
+- `scripts/continue-run.sh` — continuation used to finish the live run after an RPC outage
+- `deployments/live-run.md` — the recorded live deployment: addresses, hashes, evidence
 - `sim-log.txt` — the recorded simulation run
+
+## License
+
+MIT — see [`LICENSE`](LICENSE).

@@ -5,6 +5,7 @@
 
 # Secrets — NEVER commit the throwaway deployer key
 .keys/
+.env
 
 # Local run noise
 deployments/*.log
